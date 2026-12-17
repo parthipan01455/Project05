@@ -1,0 +1,433 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Quiz App',
+      theme: ThemeData(
+        colorSchemeSeed: Colors.deepPurple,
+        useMaterial3: true,
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+// QUESTION MODEL
+class Question {
+  final String question;
+  final List<String> options;
+  final int answer;
+  final String explanation;
+
+  Question({
+    required this.question,
+    required this.options,
+    required this.answer,
+    required this.explanation,
+  });
+}
+
+// QUIZ QUESTIONS
+final List<Question> questions = [
+  Question(
+    question: 'Which language is used for Flutter development?',
+    options: ['Java', 'Dart', 'Python', 'C++'],
+    answer: 1,
+    explanation: 'Flutter primarily uses the Dart programming language.',
+  ),
+  Question(
+    question: 'What is the capital of India?',
+    options: ['Mumbai', 'Chennai', 'New Delhi', 'Kolkata'],
+    answer: 2,
+    explanation: 'New Delhi is the capital of India.',
+  ),
+  Question(
+    question: 'Which planet is known as the Red Planet?',
+    options: ['Earth', 'Mars', 'Venus', 'Jupiter'],
+    answer: 1,
+    explanation: 'Mars appears reddish because of iron oxide on its surface.',
+  ),
+  Question(
+    question: 'How many bits are in one byte?',
+    options: ['4', '8', '16', '32'],
+    answer: 1,
+    explanation: 'One byte contains 8 bits.',
+  ),
+  Question(
+    question: 'Who developed the Java programming language?',
+    options: [
+      'James Gosling',
+      'Dennis Ritchie',
+      'Guido van Rossum',
+      'Bjarne Stroustrup'
+    ],
+    answer: 0,
+    explanation: 'James Gosling led the development of Java at Sun Microsystems.',
+  ),
+  Question(
+    question: 'Which is the largest ocean?',
+    options: [
+      'Atlantic Ocean',
+      'Indian Ocean',
+      'Arctic Ocean',
+      'Pacific Ocean'
+    ],
+    answer: 3,
+    explanation: 'The Pacific Ocean is the largest ocean on Earth.',
+  ),
+  Question(
+    question: 'What does CPU stand for?',
+    options: [
+      'Central Processing Unit',
+      'Computer Personal Unit',
+      'Central Program Utility',
+      'Control Processing User'
+    ],
+    answer: 0,
+    explanation: 'CPU stands for Central Processing Unit.',
+  ),
+  Question(
+    question: 'Which data structure follows FIFO?',
+    options: ['Stack', 'Queue', 'Tree', 'Graph'],
+    answer: 1,
+    explanation: 'A queue follows First In, First Out (FIFO).',
+  ),
+  Question(
+    question: 'What is the chemical formula of water?',
+    options: ['CO2', 'O2', 'H2O', 'NaCl'],
+    answer: 2,
+    explanation: 'Water contains two hydrogen atoms and one oxygen atom.',
+  ),
+  Question(
+    question: 'How many sides does a hexagon have?',
+    options: ['Five', 'Six', 'Seven', 'Eight'],
+    answer: 1,
+    explanation: 'A hexagon is a polygon with six sides.',
+  ),
+];
+
+// HOME SCREEN
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(25),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.quiz,
+                size: 100,
+                color: Colors.deepPurple,
+              ),
+              const SizedBox(height: 20),
+
+              const Text(
+                'Quiz Challenge',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              const Text(
+                'Test your knowledge with 10 questions!',
+                textAlign: TextAlign.center,
+              ),
+
+              const SizedBox(height: 30),
+
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const QuizScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text('Start Quiz'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// QUIZ SCREEN
+class QuizScreen extends StatefulWidget {
+  const QuizScreen({super.key});
+
+  @override
+  State<QuizScreen> createState() => _QuizScreenState();
+}
+
+class _QuizScreenState extends State<QuizScreen> {
+  int currentQuestion = 0;
+  int score = 0;
+  int? selectedAnswer;
+
+  void checkAnswer(int index) {
+    if (selectedAnswer != null) return;
+
+    setState(() {
+      selectedAnswer = index;
+
+      if (index == questions[currentQuestion].answer) {
+        score++;
+      }
+    });
+  }
+
+  void nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+      setState(() {
+        currentQuestion++;
+        selectedAnswer = null;
+      });
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ResultScreen(score: score),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Question question = questions[currentQuestion];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Quiz Challenge'),
+        centerTitle: true,
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Question ${currentQuestion + 1} of ${questions.length}',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            LinearProgressIndicator(
+              value: (currentQuestion + 1) / questions.length,
+              minHeight: 8,
+            ),
+
+            const SizedBox(height: 35),
+
+            Text(
+              question.question,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            ...List.generate(question.options.length, (index) {
+              Color? buttonColor;
+
+              if (selectedAnswer != null) {
+                if (index == question.answer) {
+                  buttonColor = Colors.green;
+                } else if (index == selectedAnswer) {
+                  buttonColor = Colors.red;
+                }
+              }
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SizedBox(
+                  height: 55,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: buttonColor,
+                      foregroundColor: buttonColor == null
+                          ? Colors.deepPurple
+                          : Colors.white,
+                    ),
+                    onPressed: selectedAnswer == null
+                        ? () => checkAnswer(index)
+                        : null,
+                    child: Text(
+                      question.options[index],
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ),
+              );
+            }),
+
+            if (selectedAnswer != null) ...[
+              const SizedBox(height: 15),
+
+              Text(
+                selectedAnswer == question.answer
+                    ? 'Correct Answer!'
+                    : 'Wrong Answer!',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: selectedAnswer == question.answer
+                      ? Colors.green
+                      : Colors.red,
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              Text(question.explanation),
+            ],
+
+            const Spacer(),
+
+            if (selectedAnswer != null)
+              SizedBox(
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: nextQuestion,
+                  child: Text(
+                    currentQuestion == questions.length - 1
+                        ? 'View Results'
+                        : 'Next Question',
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// RESULTS SCREEN
+class ResultScreen extends StatelessWidget {
+  final int score;
+
+  const ResultScreen({
+    super.key,
+    required this.score,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    double percentage = (score / questions.length) * 100;
+
+    String message;
+
+    if (score >= 8) {
+      message = 'Excellent Performance!';
+    } else if (score >= 5) {
+      message = 'Good Job!';
+    } else {
+      message = 'Keep Practicing!';
+    }
+
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(25),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.emoji_events,
+                size: 100,
+                color: Colors.amber,
+              ),
+
+              const SizedBox(height: 20),
+
+              const Text(
+                'Quiz Completed!',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              Text(
+                '$score / ${questions.length}',
+                style: const TextStyle(
+                  fontSize: 45,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.deepPurple,
+                ),
+              ),
+
+              Text(
+                '${percentage.toStringAsFixed(0)}%',
+                style: const TextStyle(fontSize: 24),
+              ),
+
+              const SizedBox(height: 20),
+
+              Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 35),
+
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const HomeScreen(),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                  child: const Text('Restart Quiz'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
